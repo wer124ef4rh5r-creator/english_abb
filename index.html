@@ -2,121 +2,367 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>English App</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5b21b6">
+<title>Fares English</title>
 <style>
-  body { font-family: Arial, sans-serif; background:#f3f6fb; margin:0; padding:16px; text-align:center; }
-  h1 { color:#1f4e9c; }
-  .card { background:#fff; border-radius:16px; padding:20px; margin:16px auto; max-width:420px; box-shadow:0 2px 8px rgba(0,0,0,.1); }
-  .en { font-size:28px; direction:ltr; color:#111; }
-  .ar { font-size:22px; color:#555; margin-top:8px; }
-  button { font-size:18px; padding:12px 20px; margin:8px; border:none; border-radius:12px; background:#1f4e9c; color:#fff; }
-  button.green { background:#2e9c4f; }
-  #status { margin-top:12px; font-size:18px; min-height:28px; }
-  .hidden { display:none; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:Arial, sans-serif; color:#fff; min-height:100vh;
+    background:linear-gradient(160deg,#1e1b4b 0%,#5b21b6 50%,#0ea5e9 100%); background-attachment:fixed; }
+  #app { max-width:460px; margin:0 auto; padding:16px 16px 90px; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .pill { background:rgba(255,255,255,.18); border-radius:20px; padding:8px 14px; font-size:17px; font-weight:bold; }
+  h1 { text-align:center; margin:6px 0 14px; font-size:26px; text-shadow:0 0 14px rgba(255,255,255,.5); }
+  .card { background:rgba(255,255,255,.14); backdrop-filter:blur(6px); border-radius:22px; padding:20px; margin:14px 0; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,.25); }
+  .en { font-size:30px; direction:ltr; font-weight:bold; }
+  .ar { font-size:22px; margin-top:10px; opacity:.95; }
+  button { font-family:inherit; font-size:18px; font-weight:bold; color:#fff; border:none; border-radius:16px; padding:13px 22px; margin:7px; background:linear-gradient(135deg,#f59e0b,#ef4444); box-shadow:0 4px 0 rgba(0,0,0,.3); }
+  button:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.3); }
+  button.blue { background:linear-gradient(135deg,#38bdf8,#6366f1); }
+  button.green { background:linear-gradient(135deg,#34d399,#059669); }
+  button.ghost { background:rgba(255,255,255,.2); box-shadow:none; }
+  .hidden { display:none !important; }
+  .path { display:flex; flex-direction:column; align-items:center; gap:18px; margin:20px 0; }
+  .node { width:92px; height:92px; border-radius:50%; font-size:34px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#fde047,#f59e0b); box-shadow:0 7px 0 #b45309, 0 0 22px rgba(253,224,71,.7); }
+  .node.locked { background:#64748b; box-shadow:0 7px 0 #334155; opacity:.7; }
+  .node.done { background:linear-gradient(135deg,#34d399,#059669); box-shadow:0 7px 0 #065f46; }
+  .node:nth-child(odd) { margin-right:60px; }
+  .node:nth-child(even) { margin-left:60px; }
+  .nodename { font-size:15px; text-align:center; margin-top:-8px; }
+  .bar { height:14px; background:rgba(255,255,255,.2); border-radius:10px; overflow:hidden; margin:10px 0; }
+  .bar > div { height:100%; width:0; background:linear-gradient(90deg,#fde047,#f97316); transition:width .4s; }
+  .nav { position:fixed; bottom:0; left:0; right:0; display:flex; justify-content:space-around; background:rgba(30,27,75,.95); padding:8px 0 12px; }
+  .nav div { text-align:center; font-size:13px; opacity:.8; }
+  .nav div.on { opacity:1; color:#fde047; }
+  .nav div span { display:block; font-size:26px; }
+  #status { min-height:30px; font-size:19px; margin-top:8px; }
+  .chat { text-align:right; }
+  .bubble { padding:10px 14px; border-radius:16px; margin:8px 0; font-size:18px; max-width:85%; }
+  .bubble.ai { background:rgba(255,255,255,.22); margin-left:auto; direction:ltr; text-align:left; }
+  .bubble.me { background:linear-gradient(135deg,#34d399,#059669); margin-right:auto; direction:ltr; text-align:left; }
 </style>
 </head>
 <body>
-<h1>تعلّم الإنجليزي</h1>
-<div id="levelTitle"></div>
-
-<div id="lesson" class="card">
-  <div class="en" id="en"></div>
-  <div class="ar" id="ar"></div>
-  <button onclick="speak(current().en)">🔊 اسمع</button>
-  <div>
-    <button onclick="prev()">السابق</button>
-    <button onclick="next()">التالي</button>
+<div id="app">
+  <div class="topbar">
+    <div class="pill">🔥 <span id="streak">0</span></div>
+    <div class="pill">⭐ <span id="xp">0</span></div>
+    <div class="pill">❤️ <span id="hearts">5</span></div>
   </div>
+  <h1>Fares English ✨</h1>
+
+  <div id="home">
+    <div class="bar"><div id="progress"></div></div>
+    <div class="path" id="path"></div>
+  </div>
+
+  <div id="lesson" class="hidden"></div>
+  <div id="quiz" class="hidden"></div>
+  <div id="chat" class="hidden"></div>
 </div>
 
-<div id="quiz" class="card hidden">
-  <div>اختبار المحادثة</div>
-  <div class="ar" id="qAr"></div>
-  <button onclick="askQuestion()">🔊 اسمع الجملة</button>
-  <button class="green" onclick="listen()">🎤 رد بالإنجليزي</button>
-  <div id="status"></div>
-  <button onclick="nextQuestion()">السؤال التالي</button>
+<div class="nav">
+  <div id="navHome" class="on" onclick="goHome()"><span>🏠</span>الرئيسية</div>
+  <div id="navChat" onclick="openChatFree()"><span>💬</span>محادثات</div>
 </div>
 
 <script>
-const levels = [
-  [
-    {en:"Good morning", ar:"صباح الخير"},
-    {en:"Good evening", ar:"مساء الخير"},
-    {en:"Good night", ar:"تصبح على خير"},
-    {en:"Hello", ar:"أهلاً"},
-    {en:"Thank you", ar:"شكراً"},
-    {en:"Please", ar:"من فضلك"},
-    {en:"I am hungry", ar:"أنا جعان"},
-    {en:"I am tired", ar:"أنا تعبان"},
-    {en:"I am happy", ar:"أنا سعيد"},
-    {en:"This is a cat", ar:"هذه قطة"}
-  ]
+const LEVELS = [
+  { name:"التحيات", icon:"👋", sentences:[
+    {en:"Good morning, how are you?", ar:"صباح الخير، إزيك؟"},
+    {en:"I am fine, thank you.", ar:"أنا كويس، شكراً."},
+    {en:"Nice to meet you.", ar:"تشرفنا."},
+    {en:"What is your name?", ar:"اسمك إيه؟"},
+    {en:"My name is Fares.", ar:"اسمي فارس."},
+    {en:"See you tomorrow.", ar:"أشوفك بكرة."},
+    {en:"Have a nice day.", ar:"يومك سعيد."},
+    {en:"Good night, sleep well.", ar:"تصبح على خير، نام كويس."}
+  ], chat:["Hello! How are you today?","Nice! What is your name?","Great. Have a nice day!"] },
+  { name:"الأكل", icon:"🍕", sentences:[
+    {en:"I am hungry.", ar:"أنا جعان."},
+    {en:"Can I have some water, please?", ar:"ممكن ميه من فضلك؟"},
+    {en:"I would like a pizza.", ar:"عايز بيتزا."},
+    {en:"This food is delicious.", ar:"الأكل ده طعمه حلو."},
+    {en:"No sugar for me, thanks.", ar:"من غير سكر لو سمحت."},
+    {en:"The bill, please.", ar:"الحساب من فضلك."},
+    {en:"What did you eat today?", ar:"أكلت إيه النهاردة؟"}
+  ], chat:["What did you eat today?","Did you like the food?","What is your favorite food?"] },
+  { name:"السفر", icon:"✈️", sentences:[
+    {en:"Where is the airport?", ar:"المطار فين؟"},
+    {en:"I have a ticket.", ar:"معايا تذكرة."},
+    {en:"How much is the room?", ar:"الأوضة بكام؟"},
+    {en:"I need a taxi.", ar:"محتاج تاكسي."},
+    {en:"Can you help me, please?", ar:"ممكن تساعدني من فضلك؟"},
+    {en:"I lost my bag.", ar:"شنطتي ضاعت."},
+    {en:"The trip was amazing.", ar:"الرحلة كانت جميلة جداً."}
+  ], chat:["Did you enjoy your trip?","Where did you go?","Would you like to travel again?"] },
+  { name:"الشغل", icon:"💼", sentences:[
+    {en:"I work in an office.", ar:"بشتغل في مكتب."},
+    {en:"I have a meeting at ten.", ar:"عندي اجتماع الساعة عشرة."},
+    {en:"Can you send me the file?", ar:"ممكن تبعتلي الملف؟"},
+    {en:"I am busy right now.", ar:"أنا مشغول دلوقتي."},
+    {en:"Let us start the work.", ar:"تعالى نبدأ الشغل."},
+    {en:"Thank you for your help.", ar:"شكراً على مساعدتك."}
+  ], chat:["What do you do for work?","Do you like your job?","What is your plan for tomorrow?"] }
 ];
 
-let level = 0, i = 0, mode = "lesson", q = 0;
+let S = JSON.parse(localStorage.getItem("fares_state") || "null") || { xp:0, streak:0, hearts:5, done:[], lastDay:"" };
+function save() { localStorage.setItem("fares_state", JSON.stringify(S)); }
 
-function current() { return levels[level][i]; }
-
-function show() {
-  document.getElementById("levelTitle").textContent = "المستوى " + (level + 1);
-  document.getElementById("en").textContent = current().en;
-  document.getElementById("ar").textContent = current().ar;
-}
-
-function speak(text) {
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-US";
-  speechSynthesis.cancel();
-  speechSynthesis.speak(u);
-}
-
-function next() {
-  if (i < levels[level].length - 1) { i++; show(); }
-  else { startQuiz(); }
-}
-function prev() { if (i > 0) { i--; show(); } }
-
-function startQuiz() {
-  mode = "quiz"; q = 0;
-  document.getElementById("lesson").classList.add("hidden");
-  document.getElementById("quiz").classList.remove("hidden");
-  showQuestion();
-}
-
-function showQuestion() {
-  document.getElementById("qAr").textContent = "قل نفس الجملة: " + levels[level][q].ar;
-  document.getElementById("status").textContent = "";
-  askQuestion();
-}
-
-function askQuestion() { speak(levels[level][q].en); }
-
-function listen() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { document.getElementById("status").textContent = "المتصفح لا يدعم التعرف على الصوت. جرّب كروم."; return; }
-  const r = new SR();
-  r.lang = "en-US";
-  r.onresult = function(e) {
-    const said = e.results[0][0].transcript.toLowerCase().trim();
-    const target = levels[level][q].en.toLowerCase();
-    const ok = said.replace(/[^a-z ]/g, "") === target.replace(/[^a-z ]/g, "");
-    document.getElementById("status").textContent = ok ? "✅ صح! قلت: " + said : "❌ قلت: " + said + " — حاول تاني";
-    if (ok) speak("Great job");
-  };
-  r.onerror = function() { document.getElementById("status").textContent = "مسمعتش حاجة، حاول تاني"; };
-  r.start();
-}
-
-function nextQuestion() {
-  if (q < levels[level].length - 1) { q++; showQuestion(); }
-  else {
-    document.getElementById("status").textContent = "🎉 خلصت المستوى!";
+function touchStreak() {
+  const today = new Date().toDateString();
+  if (S.lastDay !== today) {
+    const y = new Date(Date.now() - 86400000).toDateString();
+    S.streak = (S.lastDay === y) ? S.streak + 1 : 1;
+    S.lastDay = today; save();
   }
 }
 
-show();
-</script>
+function $(id) { return document.getElementById(id); }
+function speak(t) { const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+function show(which) {
+  ["home","lesson","quiz","chat"].forEach(x => $(x).classList.add("hidden"));
+  $(which).classList.remove("hidden");
+  $("navHome").className = which === "home" ? "on" : "";
+  $("navChat").className = which === "chat" ? "on" : "";
+}
+function topbar() {
+  $("xp").textContent = S.xp; $("streak").textContent = S.streak; $("hearts").textContent = S.hearts;
+  $("progress").style.width = (S.done.length / LEVELS.length * 100) + "%";
+}
+
+function goHome() {
+  show("home"); topbar();
+  const p = $("path"); p.innerHTML = "";
+  LEVELS.forEach((L, i) => {
+    const unlocked = i === 0 || S.done.includes(i - 1);
+    const done = S.done.includes(i);
+    const d = document.createElement("div");
+    d.style.textAlign = "center";
+    d.innerHTML = '<div class="node ' + (done ? "done" : unlocked ? "" : "locked") + '">' + (unlocked ? L.icon : "🔒") + '</div><div class="nodename">' + L.name + '</div>';
+    if (unlocked) d.onclick = () => startLesson(i);
+    p.appendChild(d);
+  });
+}
+
+let cur = 0, idx = 0;
+function startLesson(i) {
+  cur = i; idx = 0; show("lesson"); renderLesson();
+}
+function renderLesson() {
+  const L = LEVELS[cur], s = L.sentences[idx];
+  $("lesson").innerHTML =
+    '<div class="card"><div>' + L.icon + ' ' + L.name + ' — ' + (idx + 1) + '/' + L.sentences.length + '</div>' +
+    '<div class="en">' + s.en + '</div><div class="ar">' + s.ar + '</div>' +
+    '<button class="blue" onclick="speak(LEVELS[cur].sentences[idx].en)">🔊 اسمع</button></div>' +
+    '<div style="text-align:center"><button class="ghost" onclick="lessonPrev()">السابق</button>' +
+    '<button class="green" onclick="lessonNext()">التالي</button></div>';
+  speak(s.en);
+}
+function lessonPrev() { if (idx > 0) { idx--; renderLesson(); } }
+function lessonNext() {
+  if (idx < LEVELS[cur].sentences.length - 1) { idx++; renderLesson(); } else { startQuiz(); }
+}
+
+let qi = 0, qOrder = [], right = 0;
+function startQuiz() {
+  qi = 0; right = 0;
+  qOrder = LEVELS[cur].sentences.map((_, k) => k).sort(() => Math.random() - 0.5);
+  show("quiz"); renderQ();
+}
+function renderQ() {
+  const s = LEVELS[cur].sentences[qOrder[qi]];
+  $("quiz").innerHTML =
+    '<div class="card"><div>اختبار المستوى — ' + (qi + 1) + '/' + qOrder.length + '</div>' +
+    '<div class="ar">' + s.ar + '</div>' +
+    '<div style="margin-top:8px">قل الجملة بالإنجليزي</div>' +
+    '<button class="blue" onclick="speak(LEVELS[cur].sentences[qOrder[qi]].en)">🔊 تلميح</button>' +
+    '<button class="green" onclick="listenQ()">🎤 تكلم</button>' +
+    '<div id="status"></div>' +
+    '<button class="ghost" onclick="nextQ()">تخطي</button></div>';
+}
+function clean(t) { return t.toLowerCase().replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim(); }
+function recognize(onText, onFail) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { onFail("المتصفح لا يدعم الصوت. جرّب كروم."); return; }
+  const r = new SR(); r.lang = "en-US";
+  r.onresult = e => onText(e.results[0][0].transcript);
+  r.onerror = () => onFail("مسمعتش حاجة، حاول تاني");
+  r.start();
+}
+function listenQ() {
+  const target = LEVELS[cur].sentences[qOrder[qi]].en;
+  $("status").textContent = "🎧 بسمعك...";
+  recognize(said => {
+    if (clean(said) === clean(target)) {
+      S.xp += 10; right++; save(); topbar();
+      $("status").textContent = "✅ ممتاز! +10"; speak("Great job");
+      setTimeout(nextQ, 1200);
+    } else {
+      S.hearts = Math.max(0, S.hearts - 1); save(); topbar();
+      $("status").textContent = "❌ قلت: " + said;
+    }
+  }, msg => { $("status").textContent = msg; });
+}
+function nextQ() {
+  if (qi < qOrder.length - 1) { qi++; renderQ(); }
+  else {
+    if (!S.done.includes(cur)) S.done.push(cur);
+    S.xp += 20; touchStreak(); save(); topbar();
+    $("quiz").innerHTML = '<div class="card"><div style="font-size:60px">🎉</div><div class="en">Level complete!</div><div class="ar">خلصت المستوى والتقنت كل الجمل. +20 نقطة</div>' +
+      '<button class="green" onclick="startChat(cur)">💬 كلم الذكاء الاصطناعي</button>' +
+      '<button class="ghost" onclick="goHome()">رجوع</button></div>';
+  }
+}
+  </script>
+  <script>
+const LEVELS = [
+  { name:"التحيات", icon:"👋", sentences:[
+    {en:"Good morning, how are you?", ar:"صباح الخير، إزيك؟"},
+    {en:"I am fine, thank you.", ar:"أنا كويس، شكراً."},
+    {en:"Nice to meet you.", ar:"تشرفنا."},
+    {en:"What is your name?", ar:"اسمك إيه؟"},
+    {en:"My name is Fares.", ar:"اسمي فارس."},
+    {en:"See you tomorrow.", ar:"أشوفك بكرة."},
+    {en:"Have a nice day.", ar:"يومك سعيد."},
+    {en:"Good night, sleep well.", ar:"تصبح على خير، نام كويس."}
+  ], chat:["Hello! How are you today?","Nice! What is your name?","Great. Have a nice day!"] },
+  { name:"الأكل", icon:"🍕", sentences:[
+    {en:"I am hungry.", ar:"أنا جعان."},
+    {en:"Can I have some water, please?", ar:"ممكن ميه من فضلك؟"},
+    {en:"I would like a pizza.", ar:"عايز بيتزا."},
+    {en:"This food is delicious.", ar:"الأكل ده طعمه حلو."},
+    {en:"No sugar for me, thanks.", ar:"من غير سكر لو سمحت."},
+    {en:"The bill, please.", ar:"الحساب من فضلك."},
+    {en:"What did you eat today?", ar:"أكلت إيه النهاردة؟"}
+  ], chat:["What did you eat today?","Did you like the food?","What is your favorite food?"] },
+  { name:"السفر", icon:"✈️", sentences:[
+    {en:"Where is the airport?", ar:"المطار فين؟"},
+    {en:"I have a ticket.", ar:"معايا تذكرة."},
+    {en:"How much is the room?", ar:"الأوضة بكام؟"},
+    {en:"I need a taxi.", ar:"محتاج تاكسي."},
+    {en:"Can you help me, please?", ar:"ممكن تساعدني من فضلك؟"},
+    {en:"I lost my bag.", ar:"شنطتي ضاعت."},
+    {en:"The trip was amazing.", ar:"الرحلة كانت جميلة جداً."}
+  ], chat:["Did you enjoy your trip?","Where did you go?","Would you like to travel again?"] },
+  { name:"الشغل", icon:"💼", sentences:[
+    {en:"I work in an office.", ar:"بشتغل في مكتب."},
+    {en:"I have a meeting at ten.", ar:"عندي اجتماع الساعة عشرة."},
+    {en:"Can you send me the file?", ar:"ممكن تبعتلي الملف؟"},
+    {en:"I am busy right now.", ar:"أنا مشغول دلوقتي."},
+    {en:"Let us start the work.", ar:"تعالى نبدأ الشغل."},
+    {en:"Thank you for your help.", ar:"شكراً على مساعدتك."}
+  ], chat:["What do you do for work?","Do you like your job?","What is your plan for tomorrow?"] }
+];
+
+let S = JSON.parse(localStorage.getItem("fares_state") || "null") || { xp:0, streak:0, hearts:5, done:[], lastDay:"" };
+function save() { localStorage.setItem("fares_state", JSON.stringify(S)); }
+
+function touchStreak() {
+  const today = new Date().toDateString();
+  if (S.lastDay !== today) {
+    const y = new Date(Date.now() - 86400000).toDateString();
+    S.streak = (S.lastDay === y) ? S.streak + 1 : 1;
+    S.lastDay = today; save();
+  }
+}
+
+function $(id) { return document.getElementById(id); }
+function speak(t) { const u = new SpeechSynthesisUtterance(t); u.lang = "en-US"; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+function show(which) {
+  ["home","lesson","quiz","chat"].forEach(x => $(x).classList.add("hidden"));
+  $(which).classList.remove("hidden");
+  $("navHome").className = which === "home" ? "on" : "";
+  $("navChat").className = which === "chat" ? "on" : "";
+}
+function topbar() {
+  $("xp").textContent = S.xp; $("streak").textContent = S.streak; $("hearts").textContent = S.hearts;
+  $("progress").style.width = (S.done.length / LEVELS.length * 100) + "%";
+}
+
+function goHome() {
+  show("home"); topbar();
+  const p = $("path"); p.innerHTML = "";
+  LEVELS.forEach((L, i) => {
+    const unlocked = i === 0 || S.done.includes(i - 1);
+    const done = S.done.includes(i);
+    const d = document.createElement("div");
+    d.style.textAlign = "center";
+    d.innerHTML = '<div class="node ' + (done ? "done" : unlocked ? "" : "locked") + '">' + (unlocked ? L.icon : "🔒") + '</div><div class="nodename">' + L.name + '</div>';
+    if (unlocked) d.onclick = () => startLesson(i);
+    p.appendChild(d);
+  });
+}
+
+let cur = 0, idx = 0;
+function startLesson(i) {
+  cur = i; idx = 0; show("lesson"); renderLesson();
+}
+function renderLesson() {
+  const L = LEVELS[cur], s = L.sentences[idx];
+  $("lesson").innerHTML =
+    '<div class="card"><div>' + L.icon + ' ' + L.name + ' — ' + (idx + 1) + '/' + L.sentences.length + '</div>' +
+    '<div class="en">' + s.en + '</div><div class="ar">' + s.ar + '</div>' +
+    '<button class="blue" onclick="speak(LEVELS[cur].sentences[idx].en)">🔊 اسمع</button></div>' +
+    '<div style="text-align:center"><button class="ghost" onclick="lessonPrev()">السابق</button>' +
+    '<button class="green" onclick="lessonNext()">التالي</button></div>';
+  speak(s.en);
+}
+function lessonPrev() { if (idx > 0) { idx--; renderLesson(); } }
+function lessonNext() {
+  if (idx < LEVELS[cur].sentences.length - 1) { idx++; renderLesson(); } else { startQuiz(); }
+}
+
+let qi = 0, qOrder = [], right = 0;
+function startQuiz() {
+  qi = 0; right = 0;
+  qOrder = LEVELS[cur].sentences.map((_, k) => k).sort(() => Math.random() - 0.5);
+  show("quiz"); renderQ();
+}
+function renderQ() {
+  const s = LEVELS[cur].sentences[qOrder[qi]];
+  $("quiz").innerHTML =
+    '<div class="card"><div>اختبار المستوى — ' + (qi + 1) + '/' + qOrder.length + '</div>' +
+    '<div class="ar">' + s.ar + '</div>' +
+    '<div style="margin-top:8px">قل الجملة بالإنجليزي</div>' +
+    '<button class="blue" onclick="speak(LEVELS[cur].sentences[qOrder[qi]].en)">🔊 تلميح</button>' +
+    '<button class="green" onclick="listenQ()">🎤 تكلم</button>' +
+    '<div id="status"></div>' +
+    '<button class="ghost" onclick="nextQ()">تخطي</button></div>';
+}
+function clean(t) { return t.toLowerCase().replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim(); }
+function recognize(onText, onFail) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { onFail("المتصفح لا يدعم الصوت. جرّب كروم."); return; }
+  const r = new SR(); r.lang = "en-US";
+  r.onresult = e => onText(e.results[0][0].transcript);
+  r.onerror = () => onFail("مسمعتش حاجة، حاول تاني");
+  r.start();
+}
+function listenQ() {
+  const target = LEVELS[cur].sentences[qOrder[qi]].en;
+  $("status").textContent = "🎧 بسمعك...";
+  recognize(said => {
+    if (clean(said) === clean(target)) {
+      S.xp += 10; right++; save(); topbar();
+      $("status").textContent = "✅ ممتاز! +10"; speak("Great job");
+      setTimeout(nextQ, 1200);
+    } else {
+      S.hearts = Math.max(0, S.hearts - 1); save(); topbar();
+      $("status").textContent = "❌ قلت: " + said;
+    }
+  }, msg => { $("status").textContent = msg; });
+}
+function nextQ() {
+  if (qi < qOrder.length - 1) { qi++; renderQ(); }
+  else {
+    if (!S.done.includes(cur)) S.done.push(cur);
+    S.xp += 20; touchStreak(); save(); topbar();
+    $("quiz").innerHTML = '<div class="card"><div style="font-size:60px">🎉</div><div class="en">Level complete!</div><div class="ar">خلصت المستوى والتقنت كل الجمل. +20 نقطة</div>' +
+      '<button class="green" onclick="startChat(cur)">💬 كلم الذكاء الاصطناعي</button>' +
+      '<button class="ghost" onclick="goHome()">رجوع</button></div>';
+  }
+}
+  </script>
 </body>
 </html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English App</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#f3f6fb; margin:0; padding:16px; text-align:center; }
+  h1 { color:#1f4e9c; }
+  .card { background:#fff; border-radius:16px; padding:20px; margin:16px auto; max-width:420px; box-shadow:0 2px 8px rgba(0,0,0,.1); }
+  .en { font-size:28px; direction:ltr; color:#111; }
+  .ar { font-size:22px; color:#555; margin-top:8px; }
+  button { font-size:18px; padding:12px 20px; margin:8px; border:none; border-radius:12px; background:#1f4e9c; color:#fff; }
+  button.green { background:#2e9c4f; }
+  #status { margin-top:12px; font-size:18px; min-height:28px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<h1>تعلّم الإنجليزي</h1>
+<div id="levelTitle"></div>
+
+<div id="lesson" class="card">
+  <div class="en" id="en"></div>
+  <div class="ar" id="ar"></div>
+  <button onclick="speak(current().en)">🔊 اسمع</button>
+  <div>
+    <button onclick="prev()">السابق</button>
+    <button onclick="next()">التالي</button>
+  </div>
+</div>
+
+<div id="quiz" class="card hidden">
+  <div>اختبار المحادثة</div>
+  <div class="ar" id="qAr"></div>
+  <button onclick="askQuestion()">🔊 اسمع الجملة</button>
+  <button class="green" onclick="listen()">🎤 رد بالإنجليزي</button>
+  <div id="status"></div>
+  <button onclick="nextQuestion()">السؤال التالي</button>
+</div>
+
+<script>
+const levels = [
+  [
+    {en:"Good morning", ar:"صباح الخير"},
+    {en:"Good evening", ar:"مساء الخير"},
+    {en:"Good night", ar:"تصبح على خير"},
+    {en:"Hello", ar:"أهلاً"},
+    {en:"Thank you", ar:"شكراً"},
+    {en:"Please", ar:"من فضلك"},
+    {en:"I am hungry", ar:"أنا جعان"},
+    {en:"I am tired", ar:"أنا تعبان"},
+    {en:"I am happy", ar:"أنا سعيد"},
+    {en:"This is a cat", ar:"هذه قطة"}
+  ]
+];
+
+let level = 0, i = 0, mode = "lesson", q = 0;
+
+function current() { return levels[level][i]; }
+
+function show() {
+  document.getElementById("levelTitle").textContent = "المستوى " + (level + 1);
+  document.getElementById("en").textContent = current().en;
+  document.getElementById("ar").textContent = current().ar;
+}
+
+function speak(text) {
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+function next() {
+  if (i < levels[level].length - 1) { i++; show(); }
+  else { startQuiz(); }
+}
+function prev() { if (i > 0) { i--; show(); } }
+
+function startQuiz() {
+  mode = "quiz"; q = 0;
+  document.getElementById("lesson").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  showQuestion();
+}
+
+function showQuestion() {
+  document.getElementById("qAr").textContent = "قل نفس الجملة: " + levels[level][q].ar;
+  document.getElementById("status").textContent = "";
+  askQuestion();
+}
+
+function askQuestion() { speak(levels[level][q].en); }
+
+function listen() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { document.getElementById("status").textContent = "المتصفح لا يدعم التعرف على الصوت. جرّب كروم."; return; }
+  const r = new SR();
+  r.lang = "en-US";
+  r.onresult = function(e) {
+    const said = e.results[0][0].transcript.toLowerCase().trim();
+    const target = levels[level][q].en.toLowerCase();
+    const ok = said.replace(/[^a-z ]/g, "") === target.replace(/[^a-z ]/g, "");
+    document.getElementById("status").textContent = ok ? "✅ صح! قلت: " + said : "❌ قلت: " + said + " — حاول تاني";
+    if (ok) speak("Great job");
+  };
+  r.onerror = function() { document.getElementById("status").textContent = "مسمعتش حاجة، حاول تاني"; };
+  r.start();
+}
+
+function nextQuestion() {
+  if (q < levels[level].length - 1) { q++; showQuestion(); }
+  else {
+    document.getElementById("status").textContent = "🎉 خلصت المستوى!";
+  }
+}
+
+show();
+</script>
+</body>
+</html>
